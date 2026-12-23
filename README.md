@@ -29,6 +29,31 @@ npm run lint
 npm run build
 ```
 
+## Déploiement sur GitHub (GitHub Actions + Vercel)
+
+L'application utilise des routes API serveur et la clé `SUPABASE_SERVICE_ROLE_KEY`, elle ne peut donc pas être hébergée sur GitHub Pages (site statique). Le workflow `.github/workflows/deploy.yml` vérifie les types, construit l'application puis la déploie sur Vercel à chaque push sur `main`.
+
+### Mise en place
+
+1. Créer un dépôt GitHub et y pousser ce projet :
+
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/<VOTRE_COMPTE>/<NOM_DU_DEPOT>.git
+   git push -u origin main
+   ```
+
+2. Importer le dépôt dans Vercel (Add New > Project > Import Git Repository).
+3. Dans Vercel (Project Settings > Environment Variables), ajouter les variables de `.env.example` : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` (URL publique finale), `MALIPO_API_URL`, `MALIPO_API_KEY`, `MALIPO_WEBHOOK_SECRET`.
+4. Récupérer l'ID d'organisation et l'ID de projet Vercel (`vercel link` puis lire `.vercel/project.json`), puis créer un jeton sur https://vercel.com/account/tokens.
+5. Dans GitHub (Settings > Secrets and variables > Actions), ajouter les secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` et `VERCEL_PROJECT_ID`.
+6. Pousser sur `main` : le workflow s'exécute et déploie automatiquement en production. Il peut aussi être lancé manuellement depuis l'onglet Actions.
+
+Le workflow échoue explicitement si un secret Vercel manque. Les valeurs d'environnement fictives du job `quality` ne servent qu'à valider le build et ne sont jamais utilisées en production.
+
 ## Sécurité
 - Ne jamais publier `.env.local` ni communiquer `SUPABASE_SERVICE_ROLE_KEY`.
 - La clé `SUPABASE_SERVICE_ROLE_KEY` doit rester exclusivement côté serveur.
